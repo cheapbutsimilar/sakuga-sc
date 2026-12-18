@@ -51,8 +51,18 @@ export function searchField(id, label, hint, query) {
   return $('#' + id);
 }
 
+export function nextFilter(key, active, value) {
+  if (!value) return [];
+  if (key === 'game') return [value];
+  return active.includes(value) ? active.filter((id) => id !== value) : [...active, value];
+}
+
 export function indexGroup(key, title, labels, counts, active, covers = {}) {
   const game = key === 'game';
+  const reset = `type="button" data-${key}="" aria-pressed="${!active.length}" aria-label="${title} 전체"`;
+  const heading = game
+    ? `<h2><button ${reset} class="game-reset" title="전체 게임 보기">${icon('shots')}${title}</button></h2>`
+    : `<h2>${icon('layers')}${title}</h2><button ${reset}>전체</button>`;
   const entries = Object.entries(labels).map(([id, label]) => {
     const selected = active.includes(id);
     const count = counts[id] || 0;
@@ -66,8 +76,7 @@ export function indexGroup(key, title, labels, counts, active, covers = {}) {
       ${mark}<span>${esc(label)}</span><small>${num(count)}</small></button>`;
   });
   return `<section class="index-group" aria-label="${title}">
-    <div class="index-heading"><h2>${icon(game ? 'shots' : 'layers')}${title}</h2>
-    <button type="button" data-${key}="" aria-pressed="${!active.length}" aria-label="${title} 전체">전체</button></div>
+    <div class="index-heading">${heading}</div>
     <div class="index-list">${entries.join('')}</div></section>`;
 }
 

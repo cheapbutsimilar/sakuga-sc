@@ -16,7 +16,7 @@ body {
 .index-entry small,
 .filter-head,
 .filter-head button,
-.index-heading button,
+.index-heading > button,
 .search-field kbd {
   font-size: 0.75rem;
 }

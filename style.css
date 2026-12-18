@@ -529,15 +529,15 @@ nav a[aria-current] :is(.icon, small),
   min-height: 32px;
 }
 .filter-head button,
-.index-heading button {
+.index-heading > button {
   color: var(--muted);
   min-height: 24px;
   gap: 4px;
   font-size: 11px;
 }
 .filter-head button:hover,
-.index-heading button:hover,
-.index-heading button[aria-pressed='false'] {
+.index-heading > button:hover,
+.index-heading > button[aria-pressed='false'] {
   color: var(--text);
 }
 .filter-head .icon {
@@ -556,9 +556,23 @@ nav a[aria-current] :is(.icon, small),
   padding: 0 8px;
 }
 .index-heading h2 {
+  flex: 1;
   font-size: 12px;
   font-weight: 600;
   gap: 8px;
+}
+.game-reset {
+  width: 100%;
+  min-height: 32px;
+  justify-content: flex-start;
+}
+.game-reset:hover,
+.game-reset:focus-visible {
+  background: var(--plate);
+}
+.game-reset[aria-pressed='true'] .icon,
+.game-reset:hover .icon {
+  color: currentColor;
 }
 .index-heading .icon {
   color: var(--muted);

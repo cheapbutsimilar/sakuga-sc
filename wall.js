@@ -9,6 +9,7 @@ import {
   esc,
   icon,
   indexGroup,
+  nextFilter,
   num,
   param,
   popup,
@@ -61,13 +62,13 @@ function mediaRoot(baseUrl) {
   return root;
 }
 
-function reflectUrl() {
+function reflectUrl(fragment = '') {
   const query = param({
     ...filters,
     q: search.value.trim(),
     order: order === 'recent' ? '' : order,
   });
-  history.replaceState(null, '', location.pathname + (query ? '?' + query : ''));
+  history.replaceState(null, '', location.pathname + (query ? '?' + query : '') + fragment);
 }
 
 async function share() {
@@ -260,12 +261,10 @@ async function start() {
       .toLowerCase();
     covers[cut.game] ||= cut.poster;
   }
-  for (const [key, labels] of [
-    ['game', games],
-    ['tag', techniques],
-  ]) {
-    filters[key] = [...new Set(args.getAll(key).filter((k) => Object.hasOwn(labels, k)))];
-  }
+  const requested = args.getAll('game');
+  filters.game = requested.filter((id) => Object.hasOwn(games, id)).slice(0, 1);
+  filters.tag = [...new Set(args.getAll('tag').filter((id) => Object.hasOwn(techniques, id)))];
+  if (requested.length !== filters.game.length) reflectUrl(location.hash);
   const density = () => {
     dom.content.style.setProperty('--cols', slider.value);
     slider.setAttribute('aria-valuetext', slider.value + '열');
@@ -286,10 +285,7 @@ async function start() {
     for (const key of ['game', 'tag']) {
       const value = button.dataset[key];
       if (value === undefined) continue;
-      const selected = new Set(filters[key]);
-      if (selected.has(value)) selected.delete(value);
-      else selected.add(value);
-      filters[key] = value ? [...selected] : [];
+      filters[key] = nextFilter(key, filters[key], value);
       update();
     }
   };
