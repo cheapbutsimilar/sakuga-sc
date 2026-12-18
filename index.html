@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101012" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      name="description"
+      content="게임 애니메이션의 인상적인 장면을 기법과 카메라 움직임으로 찾아보세요."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; connect-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http://127.0.0.1:* http://localhost:*; media-src 'self' https: http://127.0.0.1:* http://localhost:*; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Cuts Wall — SAKUGA-SC.</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./responsive.css" />
+    <link rel="stylesheet" href="./wall.css" />
+    <script type="module" src="./wall.js"></script>
+  </head>
+  <body data-view="cuts">
+    <header class="top">
+      <div class="brand-head">
+        <a class="logo" href="./" aria-label="SAKUGA-SC.">
+          <img src="./mark.svg" width="24" height="24" alt="" />
+          <span>SAKUGA<span class="suffix">-SC.</span></span>
+        </a>
+        <button
+          class="icon-btn"
+          id="index-toggle"
+          aria-controls="controls"
+          aria-expanded="true"
+          aria-label="필터 색인 접기"
+          title="필터 색인 접기"
+        >
+          <i data-icon="index"></i>
+        </button>
+      </div>
+      <div id="find"></div>
+      <div class="utility">
+        <button id="playback" title="전체 일시정지" aria-label="전체 일시정지">
+          <i data-icon="pause"></i><span>일시정지</span>
+        </button>
+        <button id="share" title="목록 링크 복사" aria-label="목록 링크 복사">
+          <i data-icon="link"></i><span>링크 복사</span>
+        </button>
+      </div>
+    </header>
+    <div class="desk">
+      <aside class="rail" aria-label="아카이브 색인">
+        <div id="controls" role="region" aria-label="필터 색인">
+          <div class="filter-head">
+            필터<button id="reset-filters"><i data-icon="reset"></i>초기화</button>
+          </div>
+          <div id="index-lists"></div>
+        </div>
+      </aside>
+      <div class="collection">
+        <div class="bar">
+          <div id="tools">
+            <h1 class="result-count">
+              <i data-icon="slate"></i>Cuts Wall <b id="total" aria-live="polite"></b>
+            </h1>
+            <span class="selection"></span>
+            <button data-cmd="clear" class="icon-btn" aria-label="필터 초기화" hidden>
+              <i data-icon="close"></i>
+            </button>
+            <span class="flex"></span>
+            <button id="order" class="sort" aria-expanded="false" aria-label="정렬 기준"></button>
+          </div>
+          <label class="density"
+            ><i data-icon="grid"></i>
+            <input type="range" aria-label="영상 열 수" id="columns" min="2" max="6" value="4" />
+          </label>
+        </div>
+        <main id="content" tabindex="-1" aria-label="게임 애니메이션 컷">
+          <div class="loading">컷 목록을 불러오고 있습니다.</div>
+        </main>
+      </div>
+    </div>
+    <div id="popup" hidden></div>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript>JavaScript를 켜면 아카이브를 열 수 있습니다.</noscript>
+  </body>
+</html>
