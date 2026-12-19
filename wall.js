@@ -82,10 +82,10 @@ async function share() {
 }
 
 function source(cut) {
-  const title = esc(cut.channel + ' · ' + cut.title);
+  const title = esc(cut.provider + ' 원본 · ' + cut.channel + ' · ' + cut.title);
   return `<a class="credit" target="_blank" rel="noopener noreferrer" href="${esc(cut.source)}"
-    title="${title}" aria-label="YouTube 원본 · ${title} · ${clipRange(cut)}">
-    ${icon('youtube')}<span>${esc(cut.channel)}</span>
+    title="${title}" aria-label="${title} · ${clipRange(cut)}">
+    ${icon(cut.provider.toLowerCase())}<span>${esc(cut.channel)}</span>
     <time datetime="PT${cut.start}S">${clipRange(cut)}</time></a>`;
 }
 
@@ -241,8 +241,14 @@ async function start() {
   const root = mediaRoot(config.baseUrl);
   ({ games, techniques, cuts } = catalog);
   for (const cut of cuts) {
+    if (/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}&t=\d+s$/.test(cut.source)) {
+      cut.provider = 'YouTube';
+    } else if (/^https:\/\/www\.bilibili\.com\/video\/BV[A-Za-z0-9]{10}\?(?:p=[1-9]\d{0,4}&)?t=\d+$/.test(cut.source)) {
+      cut.provider = 'Bilibili';
+    } else {
+      throw Error('cuts.json');
+    }
     if (
-      !/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}&t=\d+s$/.test(cut.source) ||
       !/^loops\/[a-f0-9]{24}\.mp4$/.test(cut.loop) ||
       !/^posters\/[a-f0-9]{24}\.jpg$/.test(cut.poster) ||
       !/^[a-f0-9]{16}$/.test(cut.id)
@@ -252,6 +258,7 @@ async function start() {
     cut.poster = new URL(cut.poster, root).href;
     cut.search = [
       games[cut.game],
+      cut.provider,
       cut.title,
       cut.channel,
       ...cut.tags,
