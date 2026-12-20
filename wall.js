@@ -27,6 +27,7 @@ const orders = { recent: '최신순', length: '긴 컷순', game: '게임순', s
 const args = new URLSearchParams(location.search);
 let order = Object.hasOwn(orders, args.get('order')) ? args.get('order') : 'recent';
 let games, techniques, cuts, matches;
+const byId = new Map();
 const filters = { game: [], tag: [] };
 const covers = {};
 const search = searchField(
@@ -193,12 +194,13 @@ function update() {
 
 function openCut() {
   const id = new URLSearchParams(location.hash.slice(1)).get('cut');
-  const cut = cuts.find((item) => item.id === id);
+  const cut = byId.get(id);
   if (!cut) {
     closeModal();
     if (id) toast('공개 목록에 없는 컷입니다.', true);
     return;
   }
+  if (id !== cut.id) history.replaceState(null, '', hash(cut));
   const list = matches.includes(cut) ? matches : cuts;
   const index = list.indexOf(cut);
   const viewer = `<div class="viewer-head"><h2>${esc(cut.title)}</h2>
@@ -251,9 +253,11 @@ async function start() {
     if (
       !/^loops\/[a-f0-9]{24}\.mp4$/.test(cut.loop) ||
       !/^posters\/[a-f0-9]{24}\.jpg$/.test(cut.poster) ||
-      !/^[a-f0-9]{16}$/.test(cut.id)
+      !/^[a-f0-9]{16}$/.test(cut.id) ||
+      byId.has(cut.id)
     )
       throw Error('cuts.json');
+    byId.set(cut.id, cut);
     cut.loop = new URL(cut.loop, root).href;
     cut.poster = new URL(cut.poster, root).href;
     cut.search = [
@@ -267,6 +271,12 @@ async function start() {
       .join(' ')
       .toLowerCase();
     covers[cut.game] ||= cut.poster;
+  }
+  for (const [oldId, currentId] of Object.entries(catalog.aliases || {})) {
+    const current = byId.get(currentId);
+    if (!/^[a-f0-9]{16}$/.test(oldId) || byId.has(oldId) || !current || current.id !== currentId)
+      throw Error('cuts.json');
+    byId.set(oldId, current);
   }
   const requested = args.getAll('game');
   filters.game = requested.filter((id) => Object.hasOwn(games, id)).slice(0, 1);
